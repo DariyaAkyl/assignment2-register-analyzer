@@ -20,27 +20,27 @@ Implemented functionality:
 
 ### Register Relationships
 
-Instruction                  | Expected Effect on RAX
------------------------------+---------------------------------------------------------
-mov rax, 0x123456789ABCDEF0  | 0x123456789ABCDEF0
-mov al, 0x55                 | 0x123456789ABCDE55 (low byte is updated only)
-mov ax, 0x1122               | 0x123456789ABC1122 (low 16bits are updated)
-mov eax, 0xAABBCCDD          | 0x00000000AABBCCDD (upper 32bits are zeroed)
+| Instruction | Expected Effect on RAX |
+| --- | --- |
+| mov rax, 0x123456789ABCDEF0 | 0x123456789ABCDEF0 |
+| mov al, 0x55 | 0x123456789ABCDE55 (low byte is updated only) |
+| mov ax, 0x1122 | 0x123456789ABC1122 (low 16 bits are updated) |
+| mov eax, 0xAABBCCDD | 0x00000000AABBCCDD (upper 32 bits are zeroed) |
 
 Why writing to EAX clears the upper 32 bits of RAX? This is a built-in CPU rule that avoids slowdowns from mixing old leftover data in the upper half with the new data in the lower half. (It is not like AL and AX, because they keep the upper bits unchanged).
 
 ### Special-Purpose Registers
 
-Register | Category                  | Purpose
----------+---------------------------+-------------------------------------------------------------------------
-RIP      | Special (Instruction Ptr) | Holds the address of the next instruction; advances after fetch/execution or changes on branches/calls/returns.
-RFLAGS   | Special (Flags)           | Status register containing arithmetic, sign, carry, overflow, and system flags.
-RSP      | Special (Stack Pointer)   | Points to the current top of the stack.
-RBP      | Special (Base Pointer)    | Frame base pointer (mov rbp, rsp is used at entry for debugging).
-CS       | Segment                   | Code segment (conceptual; do not modify directly in x86-64 user code).
-DS       | Segment                   | Data segment (conceptual).
-SS       | Segment                   | Stack segment (conceptual).
-ES       | Segment                   | Extra segment (conceptual).
+| Register | Category | Purpose |
+| --- | --- | --- |
+| RIP | Special (Instruction Ptr) | Holds the address of the next instruction; advances after fetch/execution or changes on branches/calls/returns. |
+| RFLAGS | Special (Flags) | Status register containing arithmetic, sign, carry, overflow, and system flags. |
+| RSP | Special (Stack Pointer) | Points to the current top of the stack. |
+| RBP | Special (Base Pointer) | Frame base pointer ('mov rbp, rsp' is used at entry for debugging). |
+| CS | Segment | Code segment (conceptual; do not modify directly in x86-64 user code). |
+| DS | Segment | Data segment (conceptual). |
+| SS | Segment | Stack segment (conceptual). |
+| ES | Segment | Extra segment (conceptual). |
 
 ### Screenshots of register values from SASM
 ![Register at RAX](docs/screenshots/1reg_at_rax.png)
@@ -57,14 +57,14 @@ Effective memory addresses in x86-64 follow:
 - Scale - size of one element in bytes (8 for dq arrays, so *8)
 - Displacement - fixed offset or label address (numbers)
 
-Addressing Mode   | Example from register_analyzer.asm          | How It Works
-------------------+-----------------------------------------------+--------------------------------------------------------------
-Register          | mov rax, rbx                                  | Copies data from one register to another.
-Immediate         | mov rcx, 100 / mov rdx, 0x1234                | Uses a constant number written right in the instruction.
-Direct memory     | mov rax, [numbers]                            | Reads directly from the label address (numbers[0] = 10).
-Register indirect | lea rbx, [numbers] / mov rax, [rbx]           | Loads the array address into rbx, then reads [rbx] (10).
-Based-indexed     | mov rcx, 3 / mov rax, [rbx + rcx*8]           | Adds rbx + 3*8 to read numbers[3] (40).
-Displacement+idx  | mov rcx, 1/2/4 / mov rax, [numbers + rcx*8]   | Adds numbers + rcx*8 to read 20, 30, and 50.
+| Addressing Mode | Example from `register_analyzer.asm` | How It Works |
+| --- | --- | --- |
+| Register | mov rax, rbx | Copies data from one register to another. |
+| Immediate | mov rcx, 100 / mov rdx, 0x1234 | Uses a constant number written right in the instruction. |
+| Direct memory | mov rax, [numbers] | Reads directly from the label address (numbers[0] = 10). |
+| Register indirect | lea rbx, [numbers] / mov rax, [rbx] | Loads the array address into rbx, then reads [rbx] (10). |
+| Based-indexed | mov rcx, 3 / mov rax, [rbx + rcx*8] | Adds 'rbx + 3*8' to read numbers[3] (40). |
+| Displacement+idx | mov rcx, 1/2/4 / mov rax, [numbers + rcx*8] | Adds 'numbers + rcx*8' to read 20, 30, and 50. |
 
 ### Screenshots demonstrating memory access
 ![Indirect Addressing](docs/screenshots/2indirect.png)
@@ -83,9 +83,9 @@ Displacement+idx  | mov rcx, 1/2/4 / mov rax, [numbers + rcx*8]   | Adds numbers
 
 | Operation | Expected Result | ZF | CF | SF | OF | .bss Variable |
 | --- | --- | --- | --- | --- | --- | --- |
-| '25 - 25' ('RAX', 64bit) | '0' | '1' | '0' | '0' | '0' | 'flag_zf' |
-| '3 - 5' ('AX', 16bit) | '0xFFFE' ('-2') | '0' | '1' | '1' | '0' | 'flag_cf' |
-| '127 + 1' ('AL', 8bit) | '0x80' ('-128') | '0' | '0' | '1' | '1' | 'flag_of' |
+| 25 - 25 (RAX, 64bit) | 0 | 1 | 0 | 0 | 0 | flag_zf |
+| 3 - 5 (AX, 16bit) | 0xFFFE (-2) | 0 | 1 | 1 | 0 | flag_cf |
+|127 + 1  (AL, 8bit) | 0x80 (-128) | 0 | 0 | 1 | 1 | flag_of |
 
 - **Signed Overflow** - OF is for signed numbers (positive and negative). It turns on when the answer goes outside the allowed range for that size.
 - **Unsigned Carry** - CF is for unsigned numbers (only positive(starting with 0)). It turns on when addition overflows the top or subtraction has to borrow.
@@ -102,10 +102,10 @@ Displacement+idx  | mov rcx, 1/2/4 / mov rax, [numbers + rcx*8]   | Adds numbers
 
 | Operation | Operand A (hex / bin) | Operand B (hex / bin) | Result (hex / bin) | Role |
 | --- | --- | --- | --- | --- |
-| 'AND' | '0x3C' ('00111100') | '0x0F' ('00001111') | '0x0C' ('00001100') | Masking (keeps bits set in both operands) |
-| 'OR' | '0x3C' ('00111100') | '0x0F' ('00001111') | '0x3F' ('00111111') | Combining (sets bits present in either operand) |
-| 'XOR' | '0x3C' ('00111100') | '0x0F' ('00001111') | '0x33' ('00110011') | Difference detection (1 where bits differ) |
-| 'NOT' | '0x3C' ('00111100') | — | '0xC3' ('11000011') | Bitwise inversion of all 8 bits |
+| AND | 0x3C (00111100) | 0x0F (00001111) | 0x0C (00001100) | Masking (keeps bits set in both operands) |
+| OR | 0x3C (00111100) | 0x0F (00001111) | 0x3F (00111111) | Combining (sets bits present in either operand) |
+| XOR | 0x3C (00111100) | 0x0F (00001111) | 0x33 (00110011) | Difference detection (1 where bits differ) |
+| NOT | 0x3C (00111100) | — | 0xC3 (11000011) | Bitwise inversion of all 8 bits |
 
 Why NOT does not modify flags? NOT just flips every bit (0 to 1, 1 to 0) and leaves the CPU flags untouched, because this is how x86 works. AND, OR, and XOR can clear CF and OF to 0, and update result flags like ZF and SF.
 
